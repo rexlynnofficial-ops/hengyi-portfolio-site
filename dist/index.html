@@ -429,12 +429,18 @@
             aspect-ratio: 3 / 4;
             background: #111;
             border-radius: 16px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #444;
+            overflow: hidden;
             border: 1px solid rgba(255, 255, 255, 0.05);
             box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+
+        .about-image img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: 58% 50%;
+            filter: contrast(1.04);
         }
 
         /* --- 作品集区域样式 --- */
@@ -696,6 +702,7 @@
             .project-card { flex-direction: column; }
             .about-container { grid-template-columns: minmax(0, 1fr); gap: 48px; }
             .about-image { order: -1; width: 100%; aspect-ratio: 16 / 9; }
+            .about-image img { object-position: 62% 54%; }
             header { padding: 20px; }
             #hero h1 { font-size: 3rem; }
         }
@@ -839,9 +846,9 @@
                         </div>
                     </div>
                 </div>
-                <div class="about-image">
-                    [Image of 林恒奕的工作照/肖像]
-                </div>
+                <figure class="about-image">
+                    <img src="assets/hengyi-studio-portrait.jpg" alt="林恒奕在录音棚调音台前工作" width="1200" height="1800" loading="lazy" decoding="async">
+                </figure>
             </div>
         </section>
 
@@ -878,6 +885,7 @@
             </article>
             
             <!-- 项目卡片 1 -->
+            <!-- 修改本项目时：更换 iframe 的视频 ID，并编辑下方标题、角色和中英文简介。 -->
             <div class="project-card">
                 <div class="project-media">
                     <div class="video-container">
@@ -895,6 +903,7 @@
             </div>
 
             <!-- 项目卡片 2 -->
+            <!-- 修改本项目时：更换 iframe 的视频 ID，并编辑下方标题、角色和中英文简介。 -->
             <div class="project-card">
                 <div class="project-media">
                     <div class="video-container">
