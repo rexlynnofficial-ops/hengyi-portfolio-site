@@ -524,23 +524,28 @@
         }
 
         .project-card {
-            display: flex;
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid rgba(255, 255, 255, 0.05);
-            border-radius: 16px;
+            display: grid;
+            grid-template-columns: minmax(280px, 0.75fr) minmax(480px, 1.45fr);
+            grid-template-areas: "info media";
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.02));
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 22px;
             overflow: hidden;
             margin-bottom: 60px; /* 大幅拉大每个独立作品之间的距离 */
-            transition: transform 0.3s ease, background 0.3s ease;
+            box-shadow: 0 24px 70px rgba(0, 0, 0, 0.28);
+            transition: transform 0.3s ease, background 0.3s ease, border-color 0.3s ease;
         }
 
         .project-card:hover {
             background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.16);
             transform: translateY(-5px);
         }
 
         .project-media {
-            flex: 1.5;
-            background: #111;
+            grid-area: media;
+            min-width: 0;
+            background: #050506;
             position: relative;
         }
 
@@ -611,8 +616,9 @@
         }
 
         .project-info {
-            flex: 1;
-            padding: 50px; /* 拉大作品卡片内部文字四周的呼吸感 */
+            grid-area: info;
+            min-width: 0;
+            padding: 48px;
             display: flex;
             flex-direction: column;
             justify-content: center;
@@ -699,7 +705,12 @@
         @media (max-width: 900px) {
             .showreel-card { grid-template-columns: 1fr; }
             .showreel-copy { padding: 34px; }
-            .project-card { flex-direction: column; }
+            .project-card {
+                grid-template-columns: minmax(0, 1fr);
+                grid-template-areas:
+                    "info"
+                    "media";
+            }
             .about-container { grid-template-columns: minmax(0, 1fr); gap: 48px; }
             .about-image { order: -1; width: 100%; aspect-ratio: 16 / 9; }
             .about-image img { object-position: 62% 54%; }
