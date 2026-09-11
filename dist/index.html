@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="林恒奕的声音设计、Foley 与影视后期混音作品集。">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0a0c'/%3E%3Cpath d='M10 32h8l4-13 8 27 7-22 5 16 4-8h8' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+    <title>林恒奕 Hengyi Lin | 声音设计师 Sound Designer</title>
+    <style>
+        /* 基础样式重置 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            scroll-behavior: smooth; /* 启用平滑滚动 */
+        }
+
+        body, html {
+            width: 100%;
+            font-family: 'Helvetica Neue', 'PingFang SC', 'Microsoft YaHei', Arial, sans-serif;
+            background-color: #0a0a0c; /* 暗黑科技风背景 */
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        /* 全局 Canvas 背景 */
+        #waveCanvas {
+            position: fixed; /* 固定在底层 */
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1; /* 提升层级到 body 之上 */
+            opacity: 0.8; /* 调整透明度使其更清晰 */
+            pointer-events: none; /* 防止阻挡鼠标事件 */
+        }
+
+        /* 保证内容在 Canvas 之上 */
+        #view-home, #view-3d {
+            position: relative;
+            z-index: 2; 
+        }
+
+        /* 导航栏 */
+        header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 20px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            transition: all 0.3s ease;
+        }
+
+        /* 滚动后的导航栏样式（毛玻璃效果） */
+        header.scrolled {
+            background-color: rgba(10, 10, 12, 0.85);
+            backdrop-filter: blur(10px);
+            padding: 15px 50px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* 底部悬浮联系栏 */
+        #contact-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            padding: 30px 50px;
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            z-index: 100;
+            transition: all 0.4s ease;
+            pointer-events: none; /* 默认不阻挡背后元素的点击 */
+        }
+
+        /* 滚动后的底部渐变背景 */
+        #contact-bar.scrolled {
+            background: linear-gradient(to top, rgba(10, 10, 12, 0.95) 0%, rgba(10, 10, 12, 0.8) 60%, transparent 100%);
+            padding: 20px 50px;
+            backdrop-filter: blur(5px);
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: rgba(255, 255, 255, 0.5);
+            text-decoration: none;
+            font-size: 0.95rem;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            pointer-events: auto; /* 恢复链接自身的点击 */
+        }
+
+        .contact-item:hover {
+            color: #fff;
+            transform: translateY(-2px);
+        }
+
+        .contact-item svg {
+            transition: stroke 0.3s ease;
+        }
+
+        .contact-item:hover svg {
+            stroke: #fff;
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: 3px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            color: #fff;
+        }
+
+        .logo span {
+            color: #888;
+            font-weight: 300;
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            gap: 60px; /* 拉大导航栏按钮之间的间距 */
+        }
+
+        nav a {
+            text-decoration: none;
+            color: rgba(255, 255, 255, 0.6);
+            transition: color 0.3s ease, transform 0.3s ease;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .nav-cn {
+            font-size: 16px;
+            font-weight: 500;
+            letter-spacing: 2px;
+        }
+
+        .nav-en {
+            font-size: 10px;
+            letter-spacing: 2px;
+            color: #666;
+            transition: color 0.3s ease;
+        }
+
+        nav a:hover, nav a.active {
+            color: #ffffff;
+        }
+
+        nav a:hover .nav-en, nav a.active .nav-en {
+            color: #aaa;
+        }
+
+        /* 通用 Section 样式 */
+        section {
+            min-height: 100vh;
+            padding: 160px 50px 80px 50px; /* 增加上下留白，拉开大板块之间的距离 */
+            max-width: 1400px;
+            margin: 0 auto;
+            scroll-margin-top: 76px;
+        }
+
+        .section-title-wrapper {
+            margin-bottom: 80px; /* 拉大标题和内容之间的间距 */
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 25px;
+        }
+
+        .section-title-cn {
+            font-size: 2.2rem;
+            font-weight: 700;
+            letter-spacing: 3px;
+            margin-bottom: 8px;
+        }
+
+        .section-title-en {
+            font-size: 1rem;
+            color: #666;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+        }
+
+        /* Hero 区域（主视觉区） */
+        #hero {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: flex-start;
+            padding-left: 8%;
+        }
+
+        /* 个人署名徽章 */
+        .personal-badge {
+            display: flex;
+            align-items: center;
+            font-size: 0.85rem;
+            color: #777;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-top: 50px; /* 与上方文字拉开距离 */
+        }
+
+        .personal-badge::before {
+            content: '';
+            display: block;
+            width: 8px;
+            height: 8px;
+            background-color: #fff;
+            border-radius: 50%;
+            margin-right: 12px;
+            box-shadow: 0 0 10px rgba(255,255,255,0.8);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.4; }
+            50% { opacity: 1; box-shadow: 0 0 8px rgba(255,255,255,0.8); }
+            100% { opacity: 0.4; }
+        }
+
+        #hero h1 {
+            font-size: 5rem;
+            font-weight: 800;
+            letter-spacing: 6px;
+            margin-bottom: 40px;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+            line-height: 1.2;
+        }
+
+        #hero h1 .en-title {
+            display: block;
+            font-size: 2rem;
+            color: #666;
+            font-weight: 400;
+            margin-top: 15px;
+            letter-spacing: 8px;
+        }
+
+        .hero-desc {
+            font-size: 1.3rem;
+            color: #ddd;
+            letter-spacing: 2px;
+            max-width: 700px;
+            line-height: 1.8;
+            margin-bottom: 20px; /* 拉开中英文描述的间距 */
+        }
+
+        .hero-desc-en {
+            font-size: 1.05rem;
+            color: #777;
+            letter-spacing: 1px;
+            max-width: 700px;
+            line-height: 1.6;
+        }
+
+        /* 移除原有的 hero-contact */
+
+        /* 滚动提示符 */
+        .scroll-indicator {
+            position: absolute;
+            bottom: 100px; /* 往上移，避免被联系栏遮挡 */
+            left: 50%;
+            transform: translateX(-50%);
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 14px;
+            letter-spacing: 2px;
+            animation: bounce 2s infinite;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0) translateX(-50%); }
+            40% { transform: translateY(-10px) translateX(-50%); }
+            60% { transform: translateY(-5px) translateX(-50%); }
+        }
+
+        /* --- 关于我区域样式 --- */
+        .about-container {
+            display: flex;
+            gap: 100px; /* 大幅拉开关于我文字和右侧图片的间距 */
+            align-items: flex-start; /* 更改为顶部对齐，让姓名和照片顶端齐平 */
+        }
+
+        .about-text {
+            flex: 1.5;
+        }
+
+        .about-name {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+            color: #ffffff;
+            display: flex;
+            align-items: baseline;
+            gap: 15px;
+        }
+
+        .about-name .en-name {
+            font-size: 1.5rem;
+            color: #777;
+            font-weight: 400;
+            letter-spacing: 1px;
+        }
+
+        .about-title-role {
+            font-size: 1.2rem;
+            color: #ccc;
+            letter-spacing: 2px;
+            margin-bottom: 5px;
+        }
+
+        .about-title-role-en {
+            color: #777;
+            font-size: 1rem;
+            margin-bottom: 60px; /* 拉大职位描述和个人简介正文的距离 */
+            letter-spacing: 1px;
+        }
+
+        .about-bio {
+            color: #bbb;
+            line-height: 1.9;
+            font-size: 1.1rem;
+            margin-bottom: 25px;
+            text-align: justify;
+        }
+
+        .about-bio-en {
+            color: #777;
+            font-size: 0.95rem;
+            margin-bottom: 60px; /* 拉大简介正文和下方奖项的距离 */
+            text-align: justify;
+            line-height: 1.7;
+        }
+
+        /* 重新设计的奖项卡片网格 */
+        .awards-section h4 {
+            margin-bottom: 5px;
+            font-size: 1.2rem;
+            color: #fff;
+            letter-spacing: 2px;
+        }
+        
+        .awards-section .awards-en-title {
+            color: #666;
+            font-size: 0.85rem;
+            letter-spacing: 2px;
+            margin-bottom: 25px;
+            text-transform: uppercase;
+        }
+
+        .awards-grid {
+            display: flex;
+            gap: 25px;
+            overflow-x: auto;
+            padding-bottom: 20px; /* 给悬浮阴影和滚动条留空间 */
+            scrollbar-width: none; /* Firefox 隐藏滚动条 */
+            -ms-overflow-style: none; /* IE/Edge 隐藏滚动条 */
+            cursor: grab;
+            scroll-behavior: auto; /* 保证 JS 滚动流畅 */
+        }
+
+        .awards-grid::-webkit-scrollbar {
+            display: none; /* Chrome/Safari/Webkit 隐藏滚动条 */
+        }
+
+        .awards-grid:active {
+            cursor: grabbing;
+        }
+
+        .award-card {
+            flex: 0 0 240px; /* 强制固定宽度，一字排开不收缩 */
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 12px;
+            padding: 30px 20px;
+            text-align: center;
+            transition: transform 0.3s ease, background 0.3s ease, border-color 0.3s ease;
+        }
+
+        .award-card:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.2);
+            transform: translateY(-5px);
+        }
+
+        .award-icon {
+            margin-bottom: 20px;
+            color: #aaa;
+            display: flex;
+            justify-content: center;
+        }
+
+        .award-icon svg {
+            transition: stroke 0.3s ease;
+        }
+
+        .award-card:hover .award-icon svg {
+            stroke: #fff;
+        }
+
+        .award-title-cn {
+            color: #fff;
+            font-weight: 500;
+            font-size: 1.1rem;
+            margin-bottom: 4px;
+            letter-spacing: 1px;
+        }
+
+        .award-title-en {
+            color: #777;
+            font-size: 0.85rem;
+            margin-bottom: 12px;
+            letter-spacing: 1px;
+        }
+
+        .award-festival {
+            color: #aaa;
+            font-size: 0.95rem;
+            line-height: 1.4;
+        }
+
+        .about-image {
+            flex: 1;
+            aspect-ratio: 3 / 4;
+            background: #111;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #444;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+
+        /* --- 作品集区域样式 --- */
+        .showreel-card {
+            position: relative;
+            display: grid;
+            grid-template-columns: minmax(280px, 0.75fr) minmax(480px, 1.45fr);
+            gap: 0;
+            margin-bottom: 80px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 22px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.025));
+            box-shadow: 0 32px 90px rgba(0, 0, 0, 0.38);
+        }
+
+        .showreel-card::before {
+            content: '';
+            position: absolute;
+            inset: 0 auto 0 0;
+            width: 3px;
+            background: linear-gradient(to bottom, transparent, #fff 30%, #fff 70%, transparent);
+        }
+
+        .showreel-copy {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 48px;
+        }
+
+        .showreel-kicker {
+            margin-bottom: 24px;
+            color: #8a8a90;
+            font-size: 0.78rem;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+        }
+
+        .showreel-copy h3 {
+            margin-bottom: 24px;
+            font-size: clamp(2rem, 4vw, 3.8rem);
+            line-height: 1.08;
+            letter-spacing: 0.03em;
+        }
+
+        .showreel-copy h3 span {
+            display: block;
+            margin-top: 12px;
+            color: #77777d;
+            font-size: 0.95rem;
+            font-weight: 400;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+        }
+
+        .showreel-copy p {
+            color: #b8b8bd;
+            line-height: 1.8;
+        }
+
+        .showreel-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 30px;
+        }
+
+        .showreel-meta span {
+            padding: 8px 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 999px;
+            color: #aaaab0;
+            font-size: 0.78rem;
+            letter-spacing: 0.08em;
+        }
+
+        .showreel-player {
+            min-width: 0;
+            background: #050506;
+        }
+
+        .project-card {
+            display: flex;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            overflow: hidden;
+            margin-bottom: 60px; /* 大幅拉大每个独立作品之间的距离 */
+            transition: transform 0.3s ease, background 0.3s ease;
+        }
+
+        .project-card:hover {
+            background: rgba(255, 255, 255, 0.05);
+            transform: translateY(-5px);
+        }
+
+        .project-media {
+            flex: 1.5;
+            background: #111;
+            position: relative;
+        }
+
+        /* 16:9 视频容器 */
+        .video-container {
+            position: relative;
+            padding-bottom: 56.25%; /* 16:9 */
+            height: 0;
+            overflow: hidden;
+            background: #222;
+        }
+
+        /* 让嵌入播放器和本地视频完全铺满容器 */
+        .video-container iframe,
+        .video-container video {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .video-container video {
+            object-fit: contain;
+            background: #050506;
+        }
+
+        .showreel-placeholder {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 32px;
+            text-align: center;
+            background:
+                radial-gradient(circle at center, rgba(255, 255, 255, 0.08), transparent 46%),
+                repeating-linear-gradient(90deg, transparent 0 38px, rgba(255, 255, 255, 0.025) 39px 40px);
+        }
+
+        .showreel-placeholder::before {
+            content: '▶';
+            display: grid;
+            width: 72px;
+            height: 72px;
+            place-items: center;
+            margin-bottom: 22px;
+            padding-left: 4px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            color: #fff;
+            font-size: 1.3rem;
+        }
+
+        .showreel-placeholder strong {
+            margin-bottom: 8px;
+            font-size: 1.15rem;
+            letter-spacing: 0.08em;
+        }
+
+        .showreel-placeholder span {
+            color: #707077;
+            font-size: 0.82rem;
+            line-height: 1.6;
+            letter-spacing: 0.05em;
+        }
+
+        .project-info {
+            flex: 1;
+            padding: 50px; /* 拉大作品卡片内部文字四周的呼吸感 */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .project-info h3 {
+            font-size: 1.8rem;
+            margin-bottom: 6px;
+            letter-spacing: 1px;
+        }
+
+        .project-info h3 .en-subtitle {
+            display: block;
+            font-size: 1rem;
+            color: #777;
+            margin-top: 6px;
+            font-weight: normal;
+            letter-spacing: 1px;
+        }
+
+        .project-role {
+            color: #ccc;
+            font-size: 1rem;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+            margin-top: 20px;
+        }
+        
+        .project-role-en {
+            color: #666;
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 30px; /* 拉开角色描述和项目正文的距离 */
+        }
+
+        .project-desc {
+            color: #bbb;
+            line-height: 1.8;
+            margin-bottom: 12px;
+            text-align: justify;
+        }
+
+        .project-desc.en {
+            color: #777;
+            font-size: 0.95rem;
+            margin-bottom: 40px; /* 拉大正文和底部音频播放器的距离 */
+        }
+
+        /* 音频播放器样式重置 (简易版) */
+        audio {
+            width: 100%;
+            height: 40px;
+            outline: none;
+        }
+
+        /* --- 3D 打印区域样式 --- */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 30px; /* 拉大 3D 打印图片的网格间距 */
+        }
+
+        .gallery-item {
+            aspect-ratio: 1 / 1;
+            background: #1a1a1c;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #444;
+            font-size: 1.2rem;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .gallery-item:hover {
+            background: #2a2a2d;
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        /* 响应式调整 */
+        @media (max-width: 900px) {
+            .showreel-card { grid-template-columns: 1fr; }
+            .showreel-copy { padding: 34px; }
+            .project-card { flex-direction: column; }
+            .about-container { flex-direction: column-reverse; }
+            .about-image { width: 100%; aspect-ratio: 16 / 9; }
+            header { padding: 20px; }
+            #hero h1 { font-size: 3rem; }
+        }
+
+        @media (max-width: 680px) {
+            section { padding: 130px 20px 90px; }
+            header,
+            header.scrolled { padding: 14px 18px; }
+            .logo { font-size: 15px; letter-spacing: 2px; }
+            .logo span { display: none; }
+            nav ul { gap: 14px; }
+            nav a { white-space: nowrap; }
+            .nav-cn { font-size: 12px; letter-spacing: 0; }
+            .nav-en { display: none; }
+            #hero { padding-left: 24px; }
+            #hero h1 { font-size: 2.55rem; letter-spacing: 3px; }
+            #hero h1 .en-title { font-size: 1.05rem; letter-spacing: 4px; }
+            .section-title-wrapper { margin-bottom: 46px; }
+            .showreel-copy,
+            .project-info { padding: 30px 24px; }
+            #contact-bar,
+            #contact-bar.scrolled { gap: 20px; padding: 18px 14px; }
+            .contact-item { font-size: 0; }
+            .contact-item svg { width: 21px; height: 21px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                scroll-behavior: auto !important;
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 导航栏 -->
+    <header id="main-header">
+        <div class="logo" onclick="switchView('home')">HENGYI<span>.AUDIO</span></div>
+        <nav>
+            <ul>
+                <!-- 首页和作品集是锚点链接 -->
+                <li>
+                    <a href="#hero" class="nav-link active" onclick="switchView('home')">
+                        <span class="nav-cn">首页</span>
+                        <span class="nav-en">HOME</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#about" class="nav-link" onclick="switchView('home')">
+                        <span class="nav-cn">关于我</span>
+                        <span class="nav-en">ABOUT</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#portfolio" class="nav-link" onclick="switchView('home')">
+                        <span class="nav-cn">作品集</span>
+                        <span class="nav-en">PORTFOLIO</span>
+                    </a>
+                </li>
+                <!-- 3D打印触发独立页面显示 -->
+                <li>
+                    <a id="nav-3d" onclick="switchView('3d')">
+                        <span class="nav-cn">3D打印</span>
+                        <span class="nav-en">3D PRINT</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- Canvas 背景 (全局) -->
+    <canvas id="waveCanvas"></canvas>
+
+    <!-- ====== 视图 1：主页与作品集 ====== -->
+    <div id="view-home">
+        
+        <!-- Hero 区域 -->
+        <section id="hero">
+            <h1>声音的物理维度<span class="en-title">THE PHYSICAL DIMENSION OF SOUND</span></h1>
+            <p class="hero-desc">专注于影视声音设计、Foley 录制与后期混音艺术。</p>
+            <p class="hero-desc-en">Dedicated to sound design for film, Foley recording, and the art of audio post-production.</p>
+            <div class="personal-badge">A personal portfolio by Hengyi Lin</div>
+            
+            <div class="scroll-indicator" id="scroll-indicator">SCROLL DOWN ↓</div>
+        </section>
+
+        <!-- 关于我区域 -->
+        <section id="about">
+            <div class="section-title-wrapper">
+                <h2 class="section-title-cn">关于我</h2>
+                <div class="section-title-en">ABOUT</div>
+            </div>
+            <div class="about-container">
+                <div class="about-text">
+                    <h3 class="about-name">林恒奕<span class="en-name">Hengyi Lin</span></h3>
+                    <div class="about-title-role">声音设计师 / 后期混音师</div>
+                    <div class="about-title-role-en">Sound Designer & Audio Post-Production | Los Angeles, CA</div>
+                    
+                    <p class="about-bio">
+                        我是一名专注于影视声音设计与后期混音的音频制作人，目前于查普曼大学 (Chapman University, Dodge College) 攻读电影制作（声音设计方向）艺术硕士 (MFA)。
+                        <br><br>
+                        作为一名 AVID 认证的 Pro Tools 专家，我擅长高级混音、复杂的对白剪辑 (iZotope RX) 以及结合 Wwise 的游戏音频逻辑设计。我致力于通过多维度的声场构建和高保真的实地拟音 (Foley) 捕捉，为影像注入灵魂。
+                    </p>
+                    <p class="about-bio-en">
+                        I am an audio producer specializing in sound design and post-production mixing for film and television, currently pursuing my MFA in Film Production (Sound Design Emphasis) at Chapman University (Dodge College).
+                        <br><br>
+                        As an AVID Certified Pro Tools Specialist, I excel in advanced mixing, complex dialogue editing (iZotope RX), and game audio logic design utilizing Wwise. I am dedicated to breathing life into visuals through multi-dimensional soundscape construction and high-fidelity Foley capture.
+                    </p>
+                    
+                    <div class="awards-section">
+                        <h4>荣誉与展映</h4>
+                        <div class="awards-en-title">Awards & Screenings</div>
+                        <div class="awards-grid">
+                            <div class="award-card">
+                                <div class="award-icon">
+                                    <!-- 奖杯 SVG -->
+                                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path><path d="M4 22h16"></path><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path></svg>
+                                </div>
+                                <div class="award-title-cn">最佳惊悚片</div>
+                                <div class="award-title-en">Best Thriller</div>
+                                <div class="award-festival">Berlin Indie Festival</div>
+                            </div>
+                            <div class="award-card">
+                                <div class="award-icon">
+                                    <!-- 场记板 SVG -->
+                                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"></path><path d="m6.2 5.3 3.1 3.9"></path><path d="m12.4 3.4 3.1 4"></path><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"></path></svg>
+                                </div>
+                                <div class="award-title-cn">官方入选</div>
+                                <div class="award-title-en">Official Selection</div>
+                                <div class="award-festival">2026 LA Shorts<br>Int'l Film Festival</div>
+                            </div>
+                            <div class="award-card">
+                                <div class="award-icon">
+                                    <!-- 奖章 SVG -->
+                                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="7"></circle><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline></svg>
+                                </div>
+                                <div class="award-title-cn">提名奖</div>
+                                <div class="award-title-en">Award Nominee</div>
+                                <div class="award-festival">Oxford Film Festival</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="about-image">
+                    [Image of 林恒奕的工作照/肖像]
+                </div>
+            </div>
+        </section>
+
+        <!-- 作品集区域 -->
+        <section id="portfolio">
+            <div class="section-title-wrapper">
+                <h2 class="section-title-cn">作品集</h2>
+                <div class="section-title-en">PORTFOLIO</div>
+            </div>
+
+            <!--
+                新作品集视频：把 data-video-url 的空值替换为 YouTube / Vimeo 链接，
+                或填写 media/showreel.mp4 使用同目录下的压缩视频。
+            -->
+            <article class="showreel-card" aria-labelledby="showreel-title">
+                <div class="showreel-copy">
+                    <div class="showreel-kicker">Featured · Latest Showreel</div>
+                    <h3 id="showreel-title">声音设计作品集剪辑 <span>Selected Sound Design Showreel</span></h3>
+                    <p>精选影视声音设计、拟音录制与后期混音片段，集中呈现从素材编辑到最终声场塑造的完整工作。</p>
+                    <div class="showreel-meta" aria-label="作品集内容方向">
+                        <span>Sound Design</span>
+                        <span>Foley</span>
+                        <span>Audio Post</span>
+                    </div>
+                </div>
+                <div class="showreel-player" data-video-url="https://youtu.be/xYamv59XXBE">
+                    <div class="video-container" id="showreel-video">
+                        <div class="showreel-placeholder" id="showreel-placeholder">
+                            <strong>作品集视频位已准备</strong>
+                            <span>上传视频后，把播放链接接入这里即可。</span>
+                        </div>
+                    </div>
+                </div>
+            </article>
+            
+            <!-- 项目卡片 1 -->
+            <div class="project-card">
+                <div class="project-media">
+                    <div class="video-container">
+                        <!-- 添加了 referrerpolicy 属性以修复 YouTube 153 错误 -->
+                        <iframe src="https://www.youtube-nocookie.com/embed/Ldkvj0m-T9U?rel=0" title="赛博朋克微电影预告" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                    </div>
+                </div>
+                <div class="project-info">
+                    <h3>赛博朋克微电影预告 <span class="en-subtitle">Cyberpunk Short Film Trailer</span></h3>
+                    <div class="project-role">声音设计 / 混音</div>
+                    <div class="project-role-en">Sound Design / Audio Mixing</div>
+                    <p class="project-desc">为该预告片进行了全案声音设计。使用了大量合成器元素构建未来城市的压抑感，并录制了特定的武器和机械运动 Foley。</p>
+                    <p class="project-desc en">Provided full sound design for the trailer. Utilized heavy synthesizer elements to build the oppressive atmosphere of a futuristic city, and recorded specific weapons and mechanical movement Foley.</p>
+                </div>
+            </div>
+
+            <!-- 项目卡片 2 -->
+            <div class="project-card">
+                <div class="project-media">
+                    <div class="video-container">
+                        <!-- 添加了 referrerpolicy 属性以修复 YouTube 153 错误 -->
+                        <iframe src="https://www.youtube-nocookie.com/embed/euH7jFEE3yY?rel=0" title="自然纪录片片段重配" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                    </div>
+                </div>
+                <div class="project-info">
+                    <h3>自然纪录片片段重配 <span class="en-subtitle">Nature Documentary Scene Resound</span></h3>
+                    <div class="project-role">拟音 / 环境声</div>
+                    <div class="project-role-en">Foley / Ambience</div>
+                    <p class="project-desc">完全剥离原声，通过棚内 Foley 重建了动物的脚步与树叶摩擦声，利用多层环境声素材还原了雨林的真实声场。</p>
+                    <p class="project-desc en">Completely stripped the original audio and reconstructed animal footsteps and leaf friction through in-studio Foley, utilizing multi-layered ambient elements to restore the authentic soundscape of the rainforest.</p>
+                </div>
+            </div>
+
+        </section>
+
+    </div>
+
+    <!-- ====== 视图 2：3D 打印 (独立页面) ====== -->
+    <div id="view-3d" style="display: none;">
+        <section id="print3d">
+            <div class="section-title-wrapper">
+                <h2 class="section-title-cn">3D打印</h2>
+                <div class="section-title-en">3D PRINT</div>
+            </div>
+            <p style="color: #bbb; margin-bottom: 12px; line-height: 1.8; font-size: 1.1rem;">
+                声音是无形的振动，而 3D 打印是想法的实体化。这里记录了我在工作之外的一些物理形态探索。
+            </p>
+            <p style="color: #777; margin-bottom: 40px; line-height: 1.6; font-size: 0.95rem;">
+                Sound is an invisible vibration, while 3D printing is the materialization of ideas. This section documents my explorations in physical forms outside of my professional audio work.
+            </p>
+            
+            <div class="gallery-grid">
+                <!-- 占位图，后续可替换为 <img> -->
+                <div class="gallery-item">[Image of 树脂打印耳机支架]</div>
+                <div class="gallery-item">[Image of 桌面理线器]</div>
+                <div class="gallery-item">[Image of 麦克风防震架配件]</div>
+                <div class="gallery-item">[Image of 几何艺术摆件]</div>
+                <div class="gallery-item">[Image of 定制键帽]</div>
+                <div class="gallery-item">[Image of 3D打印草模]</div>
+            </div>
+        </section>
+    </div>
+
+    <!-- 底部悬浮联系栏 -->
+    <div id="contact-bar">
+        <a href="mailto:henlin@chapman.edu" class="contact-item">
+            <!-- 邮箱 SVG -->
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg>
+            henlin@chapman.edu
+        </a>
+        <a href="tel:+16576056752" class="contact-item">
+            <!-- 电话 SVG -->
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+            +1 657-605-6752
+        </a>
+        <a href="https://www.instagram.com/rex_lynn_official/" target="_blank" class="contact-item">
+            <!-- Instagram SVG -->
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"></line></svg>
+            Instagram
+        </a>
+    </div>
+
+    <!-- 交互逻辑脚本 -->
+    <script>
+        // --- 0. 作品集视频接入：支持 YouTube、Vimeo 和 MP4 / WebM 直链 ---
+        function mountShowreel() {
+            const player = document.querySelector('.showreel-player');
+            const container = document.getElementById('showreel-video');
+            if (!player || !container) return;
+
+            const source = player.dataset.videoUrl.trim();
+            if (!source) return;
+
+            const youtubeMatch = source.match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?v=|embed\/|shorts\/))([A-Za-z0-9_-]{6,})/);
+            const vimeoMatch = source.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+
+            if (youtubeMatch) {
+                container.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${youtubeMatch[1]}?rel=0" title="林恒奕声音设计作品集剪辑" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
+                return;
+            }
+
+            if (vimeoMatch) {
+                container.innerHTML = `<iframe src="https://player.vimeo.com/video/${vimeoMatch[1]}" title="林恒奕声音设计作品集剪辑" allow="autoplay; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
+                return;
+            }
+
+            if (/\.(mp4|webm)(?:[?#].*)?$/i.test(source)) {
+                const video = document.createElement('video');
+                video.controls = true;
+                video.preload = 'metadata';
+                video.playsInline = true;
+                video.setAttribute('aria-label', '林恒奕声音设计作品集剪辑');
+                const mediaSource = document.createElement('source');
+                mediaSource.src = source;
+                mediaSource.type = source.toLowerCase().includes('.webm') ? 'video/webm' : 'video/mp4';
+                video.appendChild(mediaSource);
+                container.replaceChildren(video);
+            }
+        }
+
+        mountShowreel();
+
+        // --- 1. 导航栏吸顶样式、锚点高亮与渐隐逻辑 ---
+        const header = document.getElementById('main-header');
+        const contactBar = document.getElementById('contact-bar');
+        const sections = document.querySelectorAll('section');
+        const navLinks = document.querySelectorAll('.nav-link');
+        const scrollIndicator = document.getElementById('scroll-indicator');
+
+        window.addEventListener('scroll', () => {
+            // 滚动超过 50px 时添加吸顶背景 (导航栏) 和渐变背景 (联系栏)
+            if (window.scrollY > 50) {
+                header.classList.add('scrolled');
+                contactBar.classList.add('scrolled');
+            } else {
+                header.classList.remove('scrolled');
+                contactBar.classList.remove('scrolled');
+            }
+
+            // 处理 SCROLL DOWN 的渐隐效果 (滚动300px内逐渐变为完全透明)
+            if (scrollIndicator && document.getElementById('view-home').style.display !== 'none') {
+                let opacity = 1 - (window.scrollY / 300);
+                scrollIndicator.style.opacity = opacity < 0 ? 0 : opacity;
+            }
+
+            // 根据滚动位置自动高亮导航栏 (仅在 home 视图下生效)
+            if (document.getElementById('view-home').style.display !== 'none') {
+                let current = '';
+                sections.forEach(section => {
+                    const sectionTop = section.offsetTop;
+                    // 减去导航栏高度的缓冲值
+                    if (scrollY >= sectionTop - 100) {
+                        current = section.getAttribute('id');
+                    }
+                });
+
+                navLinks.forEach(link => {
+                    link.classList.remove('active');
+                    if (link.getAttribute('href') === `#${current}`) {
+                        link.classList.add('active');
+                    }
+                });
+            }
+        });
+
+        // --- 2. 模拟单页应用(SPA)的视图切换逻辑 ---
+        function switchView(viewName) {
+            const viewHome = document.getElementById('view-home');
+            const view3D = document.getElementById('view-3d');
+            const nav3D = document.getElementById('nav-3d');
+
+            if (viewName === '3d') {
+                viewHome.style.display = 'none';
+                view3D.style.display = 'block';
+                // 更新导航栏激活状态
+                navLinks.forEach(l => l.classList.remove('active'));
+                nav3D.classList.add('active');
+                window.scrollTo(0, 0); // 切换页面时回到顶部
+            } else {
+                viewHome.style.display = 'block';
+                view3D.style.display = 'none';
+                nav3D.classList.remove('active');
+                // 回到首页时默认高亮第一个锚点（由于高亮由scroll控制，这里重置即可）
+                window.scrollTo(0, 0); 
+            }
+        }
+
+        // --- 3. Canvas 动画逻辑 ---
+        const canvas = document.getElementById('waveCanvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+        let waves = [];
+
+        function initCanvas() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+            waves = [
+                { y: height / 2, length: 0.01, amplitude: 50, speed: 0.015, offset: 0, color: 'rgba(255, 255, 255, 0.08)' },
+                { y: height / 2, length: 0.015, amplitude: 80, speed: 0.02, offset: 100, color: 'rgba(255, 255, 255, 0.12)' },
+                { y: height / 2, length: 0.008, amplitude: 120, speed: 0.01, offset: 200, color: 'rgba(255, 255, 255, 0.05)' }
+            ];
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            // 完全透明清空，背景色交给 CSS body 处理
+            ctx.clearRect(0, 0, width, height);
+
+            waves.forEach(wave => {
+                ctx.beginPath();
+                ctx.moveTo(0, wave.y);
+                for (let i = 0; i < width; i++) {
+                    const centerFactor = Math.sin((i / width) * Math.PI); 
+                    const y = wave.y + Math.sin(i * wave.length + wave.offset) * wave.amplitude * centerFactor;
+                    ctx.lineTo(i, y);
+                }
+                ctx.strokeStyle = wave.color;
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+                wave.offset += wave.speed;
+            });
+        }
+
+        window.addEventListener('resize', initCanvas);
+        initCanvas();
+        animate();
+
+        // --- 4. 奖项横向自动无缝滚动逻辑 ---
+        const awardsTrack = document.querySelector('.awards-grid');
+        
+        if (awardsTrack) {
+            // 复制两份卡片放入轨道中，实现无缝滚动的视觉假象
+            const cards = Array.from(awardsTrack.children);
+            cards.forEach(card => awardsTrack.appendChild(card.cloneNode(true)));
+            cards.forEach(card => awardsTrack.appendChild(card.cloneNode(true)));
+
+            let isDown = false;
+            let startX;
+            let scrollLeft;
+            let autoScrollSpeed = 0.5; // 自动滚动速度
+            let isHovering = false;
+
+            // 自动滚动核心函数
+            function scrollAwards() {
+                if (!isHovering && !isDown) {
+                    awardsTrack.scrollLeft += autoScrollSpeed;
+                    
+                    // 无缝循环：当滚动过 1/3 的总宽度时（即滚动完原始的一套卡片），瞬间重置回0
+                    if (awardsTrack.scrollLeft >= awardsTrack.scrollWidth / 3) {
+                        awardsTrack.scrollLeft = 0;
+                    }
+                }
+                requestAnimationFrame(scrollAwards);
+            }
+            scrollAwards();
+
+            // 鼠标悬停控制：悬停时暂停滚动
+            awardsTrack.addEventListener('mouseenter', () => isHovering = true);
+            awardsTrack.addEventListener('mouseleave', () => {
+                isHovering = false;
+                isDown = false; 
+            });
+
+            // 鼠标拖拽控制：允许用户自由横向拉动
+            awardsTrack.addEventListener('mousedown', (e) => {
+                isDown = true;
+                awardsTrack.style.cursor = 'grabbing';
+                startX = e.pageX - awardsTrack.offsetLeft;
+                scrollLeft = awardsTrack.scrollLeft;
+            });
+            awardsTrack.addEventListener('mouseup', () => {
+                isDown = false;
+                awardsTrack.style.cursor = 'grab';
+            });
+            awardsTrack.addEventListener('mousemove', (e) => {
+                if (!isDown) return;
+                e.preventDefault();
+                const x = e.pageX - awardsTrack.offsetLeft;
+                const walk = (x - startX) * 2; // 控制拖拽灵敏度
+                awardsTrack.scrollLeft = scrollLeft - walk;
+            });
+        }
+    </script>
+</body>
+</html>
