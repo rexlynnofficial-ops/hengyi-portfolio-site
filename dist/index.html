@@ -373,6 +373,44 @@
             overflow-wrap: anywhere;
         }
 
+        .about-focus-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+            margin: -28px 0 54px;
+        }
+
+        .about-focus-card {
+            min-width: 0;
+            padding: 16px 14px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .about-focus-card span {
+            display: block;
+            margin-bottom: 8px;
+            color: #666;
+            font-size: 0.7rem;
+            letter-spacing: 0.16em;
+        }
+
+        .about-focus-card strong {
+            display: block;
+            margin-bottom: 6px;
+            color: #ddd;
+            font-size: 0.88rem;
+            letter-spacing: 0.04em;
+        }
+
+        .about-focus-card small {
+            display: block;
+            color: #777;
+            font-size: 0.76rem;
+            line-height: 1.45;
+        }
+
         /* 重新设计的奖项卡片网格 */
         .awards-section h4 {
             margin-bottom: 5px;
@@ -764,14 +802,15 @@
             .scroll-indicator-label { font-size: 0.68rem; }
             .section-title-wrapper { margin-bottom: 46px; }
             .about-title-role-en { margin-bottom: 40px; }
+            .about-focus-grid { grid-template-columns: minmax(0, 1fr); margin: -12px 0 44px; }
             .showreel-copy,
             .project-info { padding: 30px 24px; }
             .projects-grid { gap: 20px; }
             .project-card {
                 grid-template-columns: minmax(0, 1fr);
                 grid-template-areas:
-                    "info"
-                    "media";
+                    "media"
+                    "info";
             }
             #contact-bar,
             #contact-bar.scrolled { gap: 20px; padding: 18px 14px; }
@@ -863,19 +902,41 @@
             <div class="about-container">
                 <div class="about-text">
                     <h3 class="about-name">林恒奕<span class="en-name">Hengyi Lin</span></h3>
-                    <div class="about-title-role">声音设计师 / 后期混音师</div>
-                    <div class="about-title-role-en">Sound Designer & Audio Post-Production | Los Angeles, CA</div>
+                    <div class="about-title-role">声音设计师 / 现场录音师 / 后期混音师</div>
+                    <div class="about-title-role-en">Sound Designer · Location Sound Mixer · Audio Post-Production | Los Angeles, CA</div>
                     
                     <p class="about-bio">
-                        我是一名专注于影视声音设计与后期混音的音频制作人，目前于查普曼大学 (Chapman University, Dodge College) 攻读电影制作（声音设计方向）艺术硕士 (MFA)。
+                        我是一名声音设计师、现场录音师和后期混音师，目前在 Chapman University 的 Dodge College 攻读电影制作（声音设计方向）艺术硕士（MFA），并获得 Dodge College Graduate Tuition Fellowship。
                         <br><br>
-                        作为一名 AVID 认证的 Pro Tools 专家，我擅长高级混音、复杂的对白剪辑 (iZotope RX) 以及结合 Wwise 的游戏音频逻辑设计。我致力于通过多维度的声场构建和高保真的实地拟音 (Foley) 捕捉，为影像注入灵魂。
+                        我的工作覆盖现场对白录音、Foley、声音效果分层、对白清理，以及 Pro Tools 立体声和 5.1 混音；同时熟悉 iZotope RX、Logic Pro、Adobe Audition、Premiere Pro、DaVinci Resolve 与 Wwise 基础互动音频流程。
+                        <br><br>
+                        代表项目包括《Voicemail》《Multi Dream Madness》《Witch's Lament》和《USER_4220》，覆盖现场对白录音、超现实梦境声场、对白修复与实验性声音设计。
                     </p>
                     <p class="about-bio-en">
-                        I am an audio producer specializing in sound design and post-production mixing for film and television, currently pursuing my MFA in Film Production (Sound Design Emphasis) at Chapman University (Dodge College).
+                        I am a sound designer, location sound mixer, and audio post-production specialist pursuing an MFA in Film Production (Sound Design Emphasis) at Chapman University's Dodge College, where I received the Dodge College Graduate Tuition Fellowship.
                         <br><br>
-                        As an AVID Certified Pro Tools Specialist, I excel in advanced mixing, complex dialogue editing (iZotope RX), and game audio logic design utilizing Wwise. I am dedicated to breathing life into visuals through multi-dimensional soundscape construction and high-fidelity Foley capture.
+                        My practice spans production sound, Foley, SFX layering, dialogue cleanup, and stereo and 5.1 mixing in Pro Tools, with working knowledge of iZotope RX, Logic Pro, Adobe Audition, Premiere Pro, DaVinci Resolve, and foundational Wwise interactive-audio workflows.
+                        <br><br>
+                        Selected projects include <em>Voicemail</em>, <em>Multi Dream Madness</em>, <em>Witch's Lament</em>, and <em>USER_4220</em>, spanning production sound, surreal soundscapes, dialogue restoration, and experimental sound design.
                     </p>
+
+                    <div class="about-focus-grid" aria-label="核心技能方向">
+                        <div class="about-focus-card">
+                            <span>01 / AUDIO POST</span>
+                            <strong>对话与混音</strong>
+                            <small>Pro Tools · 5.1 · iZotope RX</small>
+                        </div>
+                        <div class="about-focus-card">
+                            <span>02 / PRODUCTION</span>
+                            <strong>现场录音与拟音</strong>
+                            <small>Location Sound · Foley · Field Recording</small>
+                        </div>
+                        <div class="about-focus-card">
+                            <span>03 / GAME AUDIO</span>
+                            <strong>互动音频流程</strong>
+                            <small>Wwise · Logic Pro · Audio Middleware</small>
+                        </div>
+                    </div>
                     
                     <div class="awards-section">
                         <h4>荣誉与展映</h4>
@@ -950,8 +1011,8 @@
                     </div>
                     <div class="project-info">
                         <h3>Good Morning My Dear</h3>
-                        <div class="project-role">声音设计</div>
-                        <div class="project-role-en">Sound Design</div>
+                        <div class="project-role">声音设计 / 现场录音</div>
+                        <div class="project-role-en">Sound Design / Location Sound Mixer</div>
                     </div>
                 </article>
 
@@ -964,8 +1025,8 @@
                     </div>
                     <div class="project-info">
                         <h3>Find My Way</h3>
-                        <div class="project-role">声音设计</div>
-                        <div class="project-role-en">Sound Design</div>
+                        <div class="project-role">声音设计 / 现场录音</div>
+                        <div class="project-role-en">Sound Design / Location Sound Mixer</div>
                     </div>
                 </article>
 
@@ -977,9 +1038,9 @@
                         </div>
                     </div>
                     <div class="project-info">
-                        <h3>梦境</h3>
-                        <div class="project-role">声音设计 / 混音</div>
-                        <div class="project-role-en">Sound Design / Audio Mixing</div>
+                        <h3>梦境 <span class="en-subtitle">Multi Dream Madness</span></h3>
+                        <div class="project-role">声音设计 / 现场录音</div>
+                        <div class="project-role-en">Sound Design / Location Sound Mixer</div>
                     </div>
                 </article>
 
