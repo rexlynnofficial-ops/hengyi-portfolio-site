@@ -525,15 +525,21 @@
 
         .project-card {
             display: grid;
-            grid-template-columns: minmax(280px, 0.75fr) minmax(480px, 1.45fr);
+            grid-template-columns: minmax(150px, 0.72fr) minmax(240px, 1.28fr);
             grid-template-areas: "info media";
             background: linear-gradient(135deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.02));
             border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 22px;
+            border-radius: 16px;
             overflow: hidden;
-            margin-bottom: 60px; /* 大幅拉大每个独立作品之间的距离 */
-            box-shadow: 0 24px 70px rgba(0, 0, 0, 0.28);
+            min-width: 0;
+            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.24);
             transition: transform 0.3s ease, background 0.3s ease, border-color 0.3s ease;
+        }
+
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 24px;
         }
 
         .project-card:hover {
@@ -618,16 +624,18 @@
         .project-info {
             grid-area: info;
             min-width: 0;
-            padding: 48px;
+            padding: 24px;
             display: flex;
             flex-direction: column;
             justify-content: center;
         }
 
         .project-info h3 {
-            font-size: 1.8rem;
-            margin-bottom: 6px;
+            font-size: clamp(1.1rem, 1.6vw, 1.45rem);
+            line-height: 1.25;
+            margin-bottom: 18px;
             letter-spacing: 1px;
+            overflow-wrap: anywhere;
         }
 
         .project-info h3 .en-subtitle {
@@ -641,18 +649,16 @@
 
         .project-role {
             color: #ccc;
-            font-size: 1rem;
+            font-size: 0.9rem;
             letter-spacing: 1px;
             margin-bottom: 5px;
-            margin-top: 20px;
         }
         
         .project-role-en {
             color: #666;
-            font-size: 0.85rem;
+            font-size: 0.75rem;
             letter-spacing: 1px;
             text-transform: uppercase;
-            margin-bottom: 30px; /* 拉开角色描述和项目正文的距离 */
         }
 
         .project-desc {
@@ -702,15 +708,14 @@
         }
 
         /* 响应式调整 */
+        @media (max-width: 1100px) {
+            .projects-grid { grid-template-columns: minmax(0, 1fr); }
+            .project-card { grid-template-columns: minmax(220px, 0.72fr) minmax(360px, 1.28fr); }
+        }
+
         @media (max-width: 900px) {
             .showreel-card { grid-template-columns: 1fr; }
             .showreel-copy { padding: 34px; }
-            .project-card {
-                grid-template-columns: minmax(0, 1fr);
-                grid-template-areas:
-                    "info"
-                    "media";
-            }
             .about-container { grid-template-columns: minmax(0, 1fr); gap: 48px; }
             .about-image { order: -1; width: 100%; aspect-ratio: 16 / 9; }
             .about-image img { object-position: 62% 54%; }
@@ -735,6 +740,13 @@
             .about-title-role-en { margin-bottom: 40px; }
             .showreel-copy,
             .project-info { padding: 30px 24px; }
+            .projects-grid { gap: 20px; }
+            .project-card {
+                grid-template-columns: minmax(0, 1fr);
+                grid-template-areas:
+                    "info"
+                    "media";
+            }
             #contact-bar,
             #contact-bar.scrolled { gap: 20px; padding: 18px 14px; }
             .contact-item { font-size: 0; }
@@ -895,40 +907,62 @@
                 </div>
             </article>
             
-            <!-- 项目卡片 1 -->
-            <!-- 修改本项目时：更换 iframe 的视频 ID，并编辑下方标题、角色和中英文简介。 -->
-            <div class="project-card">
-                <div class="project-media">
-                    <div class="video-container">
-                        <!-- 添加了 referrerpolicy 属性以修复 YouTube 153 错误 -->
-                        <iframe src="https://www.youtube-nocookie.com/embed/Ldkvj0m-T9U?rel=0" title="赛博朋克微电影预告" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+            <div class="projects-grid">
+                <!-- 项目卡片 1：修改片名和职位时，仅编辑 project-info 内的文字。 -->
+                <article class="project-card">
+                    <div class="project-media">
+                        <div class="video-container">
+                            <iframe src="https://www.youtube-nocookie.com/embed/AJ5YK7S8ECM?rel=0" title="Good Morning My Dear" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                        </div>
                     </div>
-                </div>
-                <div class="project-info">
-                    <h3>赛博朋克微电影预告 <span class="en-subtitle">Cyberpunk Short Film Trailer</span></h3>
-                    <div class="project-role">声音设计 / 混音</div>
-                    <div class="project-role-en">Sound Design / Audio Mixing</div>
-                    <p class="project-desc">为该预告片进行了全案声音设计。使用了大量合成器元素构建未来城市的压抑感，并录制了特定的武器和机械运动 Foley。</p>
-                    <p class="project-desc en">Provided full sound design for the trailer. Utilized heavy synthesizer elements to build the oppressive atmosphere of a futuristic city, and recorded specific weapons and mechanical movement Foley.</p>
-                </div>
-            </div>
+                    <div class="project-info">
+                        <h3>Good Morning My Dear</h3>
+                        <div class="project-role">声音设计</div>
+                        <div class="project-role-en">Sound Design</div>
+                    </div>
+                </article>
 
-            <!-- 项目卡片 2 -->
-            <!-- 修改本项目时：更换 iframe 的视频 ID，并编辑下方标题、角色和中英文简介。 -->
-            <div class="project-card">
-                <div class="project-media">
-                    <div class="video-container">
-                        <!-- 添加了 referrerpolicy 属性以修复 YouTube 153 错误 -->
-                        <iframe src="https://www.youtube-nocookie.com/embed/euH7jFEE3yY?rel=0" title="自然纪录片片段重配" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                <!-- 项目卡片 2 -->
+                <article class="project-card">
+                    <div class="project-media">
+                        <div class="video-container">
+                            <iframe src="https://www.youtube-nocookie.com/embed/gLqPBcOrH-c?rel=0" title="Find My Way" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                        </div>
                     </div>
-                </div>
-                <div class="project-info">
-                    <h3>自然纪录片片段重配 <span class="en-subtitle">Nature Documentary Scene Resound</span></h3>
-                    <div class="project-role">拟音 / 环境声</div>
-                    <div class="project-role-en">Foley / Ambience</div>
-                    <p class="project-desc">完全剥离原声，通过棚内 Foley 重建了动物的脚步与树叶摩擦声，利用多层环境声素材还原了雨林的真实声场。</p>
-                    <p class="project-desc en">Completely stripped the original audio and reconstructed animal footsteps and leaf friction through in-studio Foley, utilizing multi-layered ambient elements to restore the authentic soundscape of the rainforest.</p>
-                </div>
+                    <div class="project-info">
+                        <h3>Find My Way</h3>
+                        <div class="project-role">声音设计</div>
+                        <div class="project-role-en">Sound Design</div>
+                    </div>
+                </article>
+
+                <!-- 项目卡片 3 -->
+                <article class="project-card">
+                    <div class="project-media">
+                        <div class="video-container">
+                            <iframe src="https://www.youtube-nocookie.com/embed/Ldkvj0m-T9U?rel=0" title="梦境" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                        </div>
+                    </div>
+                    <div class="project-info">
+                        <h3>梦境</h3>
+                        <div class="project-role">声音设计 / 混音</div>
+                        <div class="project-role-en">Sound Design / Audio Mixing</div>
+                    </div>
+                </article>
+
+                <!-- 项目卡片 4 -->
+                <article class="project-card">
+                    <div class="project-media">
+                        <div class="video-container">
+                            <iframe src="https://www.youtube-nocookie.com/embed/gU6bWFNArlQ?rel=0" title="USER_4220" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                        </div>
+                    </div>
+                    <div class="project-info">
+                        <h3>USER_4220</h3>
+                        <div class="project-role">声音设计</div>
+                        <div class="project-role-en">Sound Design</div>
+                    </div>
+                </article>
             </div>
 
         </section>
