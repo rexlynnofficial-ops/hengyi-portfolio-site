@@ -193,6 +193,7 @@
 
         /* Hero 区域（主视觉区） */
         #hero {
+            position: relative;
             display: flex;
             flex-direction: column;
             justify-content: center;
@@ -269,21 +270,44 @@
         /* 滚动提示符 */
         .scroll-indicator {
             position: absolute;
-            bottom: 100px; /* 往上移，避免被联系栏遮挡 */
+            bottom: 92px;
             left: 50%;
             transform: translateX(-50%);
-            color: rgba(255, 255, 255, 0.5);
-            font-size: 14px;
-            letter-spacing: 2px;
-            animation: bounce 2s infinite;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            color: rgba(255, 255, 255, 0.62);
             pointer-events: none;
-            transition: opacity 0.3s ease;
+            transition: opacity 0.12s linear, visibility 0.12s linear;
+            will-change: opacity;
+            z-index: 3;
         }
 
-        @keyframes bounce {
-            0%, 20%, 50%, 80%, 100% { transform: translateY(0) translateX(-50%); }
-            40% { transform: translateY(-10px) translateX(-50%); }
-            60% { transform: translateY(-5px) translateX(-50%); }
+        .scroll-indicator-label {
+            font-size: 0.75rem;
+            letter-spacing: 0.24em;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .scroll-indicator-arrow {
+            display: grid;
+            width: 28px;
+            height: 28px;
+            place-items: center;
+            animation: scroll-cue-bounce 1.65s ease-in-out infinite;
+        }
+
+        .scroll-indicator-arrow svg {
+            display: block;
+            width: 24px;
+            height: 24px;
+        }
+
+        @keyframes scroll-cue-bounce {
+            0%, 100% { transform: translateY(-2px); opacity: 0.45; }
+            50% { transform: translateY(7px); opacity: 1; }
         }
 
         /* --- 关于我区域样式 --- */
@@ -736,6 +760,8 @@
             #hero { padding-left: 24px; }
             #hero h1 { font-size: 2.55rem; letter-spacing: 3px; }
             #hero h1 .en-title { font-size: 1.05rem; letter-spacing: 4px; }
+            .scroll-indicator { bottom: 78px; gap: 7px; }
+            .scroll-indicator-label { font-size: 0.68rem; }
             .section-title-wrapper { margin-bottom: 46px; }
             .about-title-role-en { margin-bottom: 40px; }
             .showreel-copy,
@@ -818,7 +844,14 @@
             <p class="hero-desc-en">Dedicated to sound design for film, Foley recording, and the art of audio post-production.</p>
             <div class="personal-badge">A personal portfolio by Hengyi Lin</div>
             
-            <div class="scroll-indicator" id="scroll-indicator">SCROLL DOWN ↓</div>
+            <div class="scroll-indicator" id="scroll-indicator" aria-hidden="true">
+                <span class="scroll-indicator-label">Scroll down</span>
+                <span class="scroll-indicator-arrow">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M6 9l6 6 6-6"></path>
+                    </svg>
+                </span>
+            </div>
         </section>
 
         <!-- 关于我区域 -->
@@ -1061,6 +1094,15 @@
         const navLinks = document.querySelectorAll('.nav-link');
         const scrollIndicator = document.getElementById('scroll-indicator');
 
+        function updateScrollIndicator() {
+            if (!scrollIndicator) return;
+            const homeIsVisible = document.getElementById('view-home').style.display !== 'none';
+            const fadeDistance = Math.max(260, window.innerHeight * 0.34);
+            const progress = Math.min(1, Math.max(0, window.scrollY / fadeDistance));
+            scrollIndicator.style.opacity = homeIsVisible ? String(1 - progress) : '0';
+            scrollIndicator.style.visibility = homeIsVisible && progress < 1 ? 'visible' : 'hidden';
+        }
+
         window.addEventListener('scroll', () => {
             // 滚动超过 50px 时添加吸顶背景 (导航栏) 和渐变背景 (联系栏)
             if (window.scrollY > 50) {
@@ -1071,11 +1113,7 @@
                 contactBar.classList.remove('scrolled');
             }
 
-            // 处理 SCROLL DOWN 的渐隐效果 (滚动300px内逐渐变为完全透明)
-            if (scrollIndicator && document.getElementById('view-home').style.display !== 'none') {
-                let opacity = 1 - (window.scrollY / 300);
-                scrollIndicator.style.opacity = opacity < 0 ? 0 : opacity;
-            }
+            updateScrollIndicator();
 
             // 根据滚动位置自动高亮导航栏 (仅在 home 视图下生效)
             if (document.getElementById('view-home').style.display !== 'none') {
@@ -1097,6 +1135,8 @@
             }
         });
 
+        updateScrollIndicator();
+
         // --- 2. 模拟单页应用(SPA)的视图切换逻辑 ---
         function switchView(viewName) {
             const viewHome = document.getElementById('view-home');
@@ -1110,12 +1150,14 @@
                 navLinks.forEach(l => l.classList.remove('active'));
                 nav3D.classList.add('active');
                 window.scrollTo(0, 0); // 切换页面时回到顶部
+                updateScrollIndicator();
             } else {
                 viewHome.style.display = 'block';
                 view3D.style.display = 'none';
                 nav3D.classList.remove('active');
                 // 回到首页时默认高亮第一个锚点（由于高亮由scroll控制，这里重置即可）
                 window.scrollTo(0, 0); 
+                requestAnimationFrame(updateScrollIndicator);
             }
         }
 
